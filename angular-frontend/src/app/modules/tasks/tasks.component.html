@@ -1,0 +1,133 @@
+<!--Marco principal, define margenes adaptados a tamaño de pantalla para efecto hoja de notas-->
+<div class="flex items-center justify-center px-[3%] sm:px-[5%] md:px-[10%] lg:px-[20%] pt-[1.5rem] pb-[5rem] min-h-screen bg-gray-100">
+
+  <!--Conteneddor que engloba a los elementos de la vista-->
+  <div class="container bg-blue-900 items-center justify-center p-5 md:p-10 lg:p-20 border-l-12 border-dotted border-gray-100 min-h-[600px]">
+
+    <!--Primera linea, boton retroceso y título-->
+    <div class="relative flex items-center mb-2">
+      <button routerLink="/" class="bg-blue-600 hover:bg-blue-700 text-white text-sm md:text-base font-medium p-1 md:p-2 m-1 md:m-2 rounded-full">
+        Back
+      </button>
+
+      <h2 class="mx-auto text-2xl md:text-3xl lg:text-4xl text-white text-center font-bold">Task List</h2>
+    </div>
+    
+    <!--Formulario para entrada de tareas-->
+    <form [formGroup]="form" (ngSubmit)="addTask()" novalidate>
+
+      <!--Introduccion de tareas-->
+      <div class="flex justify-center items-center space-x-2 mt-4">
+        <div class="flex flex-col w-2/3">
+          <input id="taskTitle" type="text" formControlName="taskTitle" placeholder="Write here..."
+          class="p-1 border border-dashed border-blue-500 placeholder-white text-white text-sm md:text-base"/>
+
+          <!--Validaciones-->
+          <span *ngIf="form.get('taskTitle')?.errors?.['required']" class=" text-red-300 text-xs md:text-sm mt-1">
+            Task title is mandatory.
+          </span>
+          <span *ngIf="form.get('taskTitle')?.errors?.['minlength']" class=" text-red-300 text-xs md:text-sm mt-1">
+            At least three characters.
+          </span>
+
+          <!--Prioridad-->
+          <div class="mt-3">
+            <label class="block text-white text-xs md:text-sm font-medium mb-1">Set Priority:</label>
+            <div class="flex gap-4 flex-wrap">
+              <label class="flex items-center gap-1">
+                <input type="radio" value="low" formControlName="priority" class="accent-blue-500" />
+                <span class="text-blue-300 text-xs md:text-sm font-medium">Low</span>
+              </label>
+
+              <label class="flex items-center gap-1">
+                <input type="radio" value="medium" formControlName="priority" class="accent-yellow-500" />
+                <span class="text-yellow-300 text-xs md:text-sm font-medium">Medium</span>
+              </label>
+
+              <label class="flex items-center gap-1">
+                <input type="radio" value="high" formControlName="priority" class="accent-red-500" />
+                <span class="text-red-300 text-xs md:text-sm font-medium">High</span>
+              </label>
+            </div>
+
+            <!-- Validación de prioridad -->
+            <span *ngIf="form.get('priority')?.invalid && form.get('taskTitle')?.touched"
+              class="text-red-300 text-sm mt-1">Please select a priority.</span>
+          </div>
+        </div>
+
+        <!--Boton de envio, deshabilitado por defecto-->
+        <button type="submit" [disabled]="form.invalid"
+        class="bg-blue-600 hover:bg-blue-700 text-white text-sm md:text-base font-medium p-1 md:p-2 m-1 md:m-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
+          Add
+        </button>
+      </div>
+
+      <!--Buscador de tareas-->
+      <div class="flex justify-center items-center space-x-2 mt-4">
+        <div class="flex flex-col w-2/3">
+          <input id="taskSearch" type="text" formControlName="taskSearch" placeholder="Search tasks..."
+          class="p-1 border border-white placeholder-white text-white text-sm md:text-base rounded-lg"/>
+        </div>
+      </div>
+      
+    </form>
+
+    <!--Visualizacion de tareas-->
+    <div>
+      <ul *ngIf="taskSearch.length > 0" class="mt-5">
+        <li *ngFor="let task of taskSearch" 
+            class="flex justify-between items-center p-1 bg-blue-300 border-b-4 border-blue-500">
+          <div class="flex items-center gap-2">
+            <!-- Marca prioridad-->
+            <span  class="w-3 h-3 rounded-full"
+              [ngClass]="{
+                'bg-blue-600': task.priority === 'low',
+                'bg-yellow-600': task.priority === 'medium',
+                'bg-red-600': task.priority === 'high'
+              }"
+            ></span>                                                                                                                                                      
+
+            <!--Título-->
+            <span [class.completed]="task.completed"
+                  class="text-sm md:text-base font-medium text-black">
+              {{ task.title }}
+            </span>
+          </div>
+
+          <!--Botones-->
+          <div class="flex items-center gap-2">
+            <!--Botón estado-->
+           <button (click)="toggleTask(task)"
+              class="px-2 py-0.5 text-xs md:text-sm font-medium rounded-full inline-flex items-center justify-center transition h-[28px] md:h-[32px] hover:opacity-90"
+              [ngClass]="{
+                'bg-green-100 text-green-800 hover:bg-green-200': task.completed,
+                'bg-red-100 text-red-800 hover:bg-red-200': !task.completed
+              }">
+              <span class="block md:hidden">
+                {{ task.completed ? '✓' : '✗' }}
+              </span>
+              <span class="hidden md:block">
+                {{ task.completed ? 'Completed' : 'Incomplete' }}
+              </span>
+            </button>
+
+            <!--Botón eliminar-->
+            <button (click)="deleteTask(task.id)"
+              class="px-3 py-1 text-xs md:text-sm font-medium bg-red-200 text-gray-800 border border-dotted border-black rounded 
+                    hover:bg-red-300 transition
+                    h-[32px] min-w-[32px] flex items-center justify-center">
+              ❌
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <p *ngIf="tasks.length > 0 && taskSearch.length === 0 && form.value.taskSearch?.trim()" 
+        class="text-white text-sm md:text-base ml-[2%] mt-2">No tasks including search...</p>
+
+      <p *ngIf="tasks.length === 0" 
+        class="text-white text-sm md:text-base ml-[2%] mt-2">Nothing here...</p>
+    </div>
+  </div>
+</div>

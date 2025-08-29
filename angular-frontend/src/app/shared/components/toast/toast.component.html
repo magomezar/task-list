@@ -1,0 +1,15 @@
+<div *ngIf="toastService.toast"
+class="fixed top-3 left-1/2 transform -translate-x-1/2 z-10 w-full max-w-sm flex items-center justify-center p-2 md:p-3 text-xs md:text-sm font-bold border border-black border-1 rounded-lg cursor-pointer"
+  
+    [ngClass]="{
+      'bg-green-200 text-green-700': toastService.toast.type === 'success',
+      'bg-red-200 text-red-700': toastService.toast.type === 'error',
+      'bg-yellow-200 text-yellow-700': toastService.toast.type === 'warning',
+      'bg-blue-200 text-blue-700': toastService.toast.type === 'info'
+    }"
+    (click)="toastService.closeToast()">
+    <span>
+        {{ toastService.toast.message }}
+    </span>
+  
+</div>
